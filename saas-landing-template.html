@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora — The SaaS That Thinks Ahead</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #0a0a0f; --ink-soft: #1c1c28; --cream: #f5f2ec;
+    --accent: #e8ff47; --muted: #6b6b7a;
+    --border: rgba(255,255,255,0.08); --r: 12px;
+    --transition: 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--ink); color: var(--cream); overflow-x: hidden; cursor: none; }
+
+  /* Cursor */
+  .cursor { width:12px;height:12px;background:var(--accent);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;mix-blend-mode:difference; }
+  .cursor-ring { width:40px;height:40px;border:1.5px solid rgba(232,255,71,0.4);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998; }
+
+  body::before { content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.4; }
+
+  /* NAV */
+  nav { position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 48px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(20px);border-bottom:1px solid var(--border);background:rgba(10,10,15,0.6);animation:slideDown 0.8s var(--transition) both; }
+  @keyframes slideDown { from{transform:translateY(-100%);opacity:0} to{transform:translateY(0);opacity:1} }
+  .nav-logo { font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;letter-spacing:-0.03em;color:var(--cream);text-decoration:none; }
+  .nav-logo span { color:var(--accent); }
+  .nav-links { display:flex;gap:36px;list-style:none; }
+  .nav-links a { font-size:0.875rem;color:var(--muted);text-decoration:none;transition:color 0.2s;cursor:none; }
+  .nav-links a:hover { color:var(--cream); }
+  .nav-cta { display:flex;align-items:center;gap:16px; }
+  .btn-ghost { font-size:0.875rem;color:var(--muted);background:none;border:none;padding:8px 16px;cursor:none;font-family:'DM Sans',sans-serif;transition:color 0.2s; }
+  .btn-ghost:hover { color:var(--cream); }
+  .btn-primary { background:var(--accent);color:var(--ink);border:none;padding:10px 22px;border-radius:100px;font-size:0.875rem;font-weight:500;cursor:none;font-family:'DM Sans',sans-serif;transition:transform 0.2s,box-shadow 0.2s; }
+  .btn-primary:hover { transform:translateY(-2px);box-shadow:0 8px 32px rgba(232,255,71,0.3); }
+
+  /* HERO */
+  .hero { min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:140px 24px 80px;position:relative;overflow:hidden; }
+  .hero::after { content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(232,255,71,0.12) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 80% 60%,rgba(255,107,53,0.08) 0%,transparent 50%),radial-gradient(ellipse 60% 80% at 20% 80%,rgba(100,80,255,0.06) 0%,transparent 60%);pointer-events:none; }
+  .hero-badge { display:inline-flex;align-items:center;gap:8px;background:rgba(232,255,71,0.08);border:1px solid rgba(232,255,71,0.2);border-radius:100px;padding:6px 16px;font-size:0.8rem;font-weight:500;color:var(--accent);margin-bottom:32px;animation:fadeUp 0.8s 0.3s var(--transition) both; }
+  .hero-badge::before { content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+  h1 { font-family:'Syne',sans-serif;font-size:clamp(3rem,8vw,7rem);font-weight:800;line-height:0.95;letter-spacing:-0.04em;margin-bottom:28px;animation:fadeUp 0.9s 0.4s var(--transition) both; }
+  h1 em { font-style:normal;color:transparent;-webkit-text-stroke:1.5px var(--cream); }
+  .hero-sub { font-size:clamp(1rem,2vw,1.2rem);font-weight:300;color:var(--muted);max-width:520px;line-height:1.6;margin-bottom:44px;animation:fadeUp 0.9s 0.5s var(--transition) both; }
+  .hero-actions { display:flex;gap:16px;align-items:center;animation:fadeUp 0.9s 0.6s var(--transition) both; }
+  .btn-large { background:var(--accent);color:var(--ink);border:none;padding:16px 36px;border-radius:100px;font-size:1rem;font-weight:500;cursor:none;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:10px;transition:transform 0.2s,box-shadow 0.2s; }
+  .btn-large:hover { transform:translateY(-3px);box-shadow:0 16px 48px rgba(232,255,71,0.35); }
+  .btn-outline-large { background:transparent;color:var(--cream);border:1px solid rgba(255,255,255,0.15);padding:16px 32px;border-radius:100px;font-size:1rem;font-weight:400;cursor:none;font-family:'DM Sans',sans-serif;transition:border-color 0.2s,background 0.2s; }
+  .btn-outline-large:hover { border-color:rgba(255,255,255,0.35);background:rgba(255,255,255,0.04); }
+  .hero-social-proof { margin-top:60px;display:flex;align-items:center;gap:20px;animation:fadeUp 0.9s 0.7s var(--transition) both; }
+  .avatar-stack { display:flex; }
+  .avatar { width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);margin-left:-8px;background:linear-gradient(135deg,#667,#445);display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:600;color:#fff; }
+  .avatar:first-child { margin-left:0; }
+  .avatar:nth-child(2){background:linear-gradient(135deg,#774,#553)}
+  .avatar:nth-child(3){background:linear-gradient(135deg,#477,#355)}
+  .avatar:nth-child(4){background:linear-gradient(135deg,#747,#535)}
+  .proof-text { font-size:0.85rem;color:var(--muted);line-height:1.4; }
+  .proof-text strong { color:var(--cream);font-weight:500; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+  /* DASHBOARD */
+  .hero-visual { width:100%;max-width:900px;margin:64px auto 0;animation:fadeUp 1s 0.8s var(--transition) both; }
+  .dashboard-frame { background:var(--ink-soft);border:1px solid rgba(255,255,255,0.1);border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,0.05),0 80px 120px -40px rgba(0,0,0,0.8),0 0 80px rgba(232,255,71,0.06); }
+  .frame-bar { background:rgba(255,255,255,0.04);border-bottom:1px solid rgba(255,255,255,0.06);padding:12px 20px;display:flex;align-items:center;gap:8px; }
+  .dot { width:10px;height:10px;border-radius:50%; }
+  .dot-r{background:#ff5f57}.dot-y{background:#febc2e}.dot-g{background:#28c840}
+  .frame-url { flex:1;text-align:center;font-size:0.75rem;color:var(--muted); }
+  .frame-body { padding:24px;display:grid;grid-template-columns:200px 1fr;gap:16px;min-height:360px; }
+  .frame-sidebar { background:rgba(255,255,255,0.02);border-radius:10px;border:1px solid rgba(255,255,255,0.05);padding:16px; }
+  .sidebar-logo { font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;margin-bottom:20px;color:var(--cream); }
+  .sidebar-logo span { color:var(--accent); }
+  .sidebar-item { display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:0.78rem;color:var(--muted);margin-bottom:4px; }
+  .sidebar-item.active { background:rgba(232,255,71,0.1);color:var(--accent); }
+  .sidebar-icon { width:16px;height:16px;border-radius:4px;background:currentColor;opacity:0.4;flex-shrink:0; }
+  .frame-main { display:flex;flex-direction:column;gap:14px; }
+  .stats-row { display:grid;grid-template-columns:repeat(3,1fr);gap:12px; }
+  .stat-card { background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:14px; }
+  .stat-label { font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px; }
+  .stat-val { font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700; }
+  .stat-change { font-size:0.65rem;color:#4caf6e;margin-top:3px; }
+  .chart-area { background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:14px;flex:1;display:flex;flex-direction:column;gap:10px; }
+  .chart-label { font-size:0.7rem;color:var(--muted);font-weight:500; }
+  .chart-bars { display:flex;align-items:flex-end;gap:5px;height:80px; }
+  .bar { flex:1;border-radius:4px 4px 0 0;background:rgba(232,255,71,0.15); }
+  .bar.highlight { background:var(--accent); }
+
+  /* LOGOS */
+  .logos-section { padding:60px 48px;text-align:center;border-top:1px solid rgba(255,255,255,0.05); }
+  .logos-label { font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:36px; }
+  .logos-row { display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:48px; }
+  .logo-item { font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:rgba(255,255,255,0.18);letter-spacing:-0.03em;transition:color 0.3s; }
+  .logo-item:hover { color:rgba(255,255,255,0.45); }
+
+  /* FEATURES */
+  .features { padding:100px 48px;max-width:1200px;margin:0 auto; }
+  .section-label { font-size:0.78rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:16px;display:flex;align-items:center;gap:10px; }
+  .section-label::before { content:'';width:20px;height:1px;background:var(--accent); }
+  h2 { font-family:'Syne',sans-serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:800;line-height:1.05;letter-spacing:-0.04em;margin-bottom:20px; }
+  .section-sub { font-size:1.05rem;color:var(--muted);font-weight:300;max-width:480px;line-height:1.65;margin-bottom:64px; }
+  .features-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:2px; }
+  .feature-card { background:var(--ink-soft);padding:36px 32px;position:relative;overflow:hidden;transition:background 0.3s; }
+  .feature-card:hover { background:rgba(28,28,40,0.9); }
+  .feature-card::before { content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(232,255,71,0.3),transparent);opacity:0;transition:opacity 0.3s; }
+  .feature-card:hover::before { opacity:1; }
+  .feature-icon { width:44px;height:44px;border-radius:12px;background:rgba(232,255,71,0.08);border:1px solid rgba(232,255,71,0.15);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:20px; }
+  .feature-card h3 { font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:-0.02em;margin-bottom:10px; }
+  .feature-card p { font-size:0.88rem;color:var(--muted);line-height:1.6;font-weight:300; }
+
+  /* PRICING */
+  .pricing { padding:100px 48px;max-width:1000px;margin:0 auto;text-align:center; }
+  .pricing-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px;text-align:left; }
+  .price-card { border:1px solid rgba(255,255,255,0.08);border-radius:var(--r);padding:32px 28px;position:relative;transition:border-color 0.3s,transform 0.3s; }
+  .price-card:hover { border-color:rgba(255,255,255,0.18);transform:translateY(-4px); }
+  .price-card.featured { background:var(--accent);border-color:transparent;color:var(--ink); }
+  .price-card.featured:hover { transform:translateY(-6px);box-shadow:0 24px 60px rgba(232,255,71,0.25); }
+  .price-badge { display:inline-block;background:var(--ink);color:var(--accent);border-radius:100px;font-size:0.7rem;font-weight:600;padding:4px 12px;margin-bottom:20px;text-transform:uppercase;letter-spacing:0.08em; }
+  .price-plan { font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:8px;letter-spacing:-0.01em; }
+  .price-amount { font-family:'Syne',sans-serif;font-size:2.8rem;font-weight:800;letter-spacing:-0.04em;line-height:1;margin-bottom:4px; }
+  .price-amount sup { font-size:1.2rem;vertical-align:super; }
+  .price-period { font-size:0.8rem;opacity:0.55;margin-bottom:24px; }
+  .price-divider { height:1px;background:rgba(0,0,0,0.1);margin-bottom:20px; }
+  .price-card:not(.featured) .price-divider { background:rgba(255,255,255,0.06); }
+  .price-features { list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px; }
+  .price-features li { font-size:0.85rem;display:flex;align-items:center;gap:10px;font-weight:300; }
+  .price-features li::before { content:'✓';font-size:0.75rem;font-weight:700;opacity:0.6;flex-shrink:0; }
+  .price-cta { width:100%;padding:12px;border-radius:100px;font-size:0.9rem;font-weight:500;cursor:none;font-family:'DM Sans',sans-serif;border:1.5px solid rgba(255,255,255,0.15);background:transparent;color:var(--cream);transition:all 0.2s; }
+  .price-cta:hover { background:rgba(255,255,255,0.06); }
+  .price-card.featured .price-cta { background:var(--ink);color:var(--cream);border-color:transparent; }
+  .price-card.featured .price-cta:hover { background:#1c1c28; }
+
+  /* TESTIMONIALS */
+  .testimonials { padding:100px 48px;max-width:1200px;margin:0 auto; }
+  .testimonials-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px; }
+  .testimonial-card { border:1px solid rgba(255,255,255,0.07);border-radius:var(--r);padding:28px;transition:border-color 0.3s; }
+  .testimonial-card:hover { border-color:rgba(255,255,255,0.15); }
+  .stars { color:var(--accent);font-size:0.75rem;margin-bottom:14px;letter-spacing:2px; }
+  .testimonial-card blockquote { font-size:0.92rem;font-weight:300;color:rgba(245,242,236,0.8);line-height:1.65;margin-bottom:20px;font-style:italic; }
+  .testimonial-author { display:flex;align-items:center;gap:12px; }
+  .author-avatar { width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#4a4a6a,#2a2a4a);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0; }
+  .author-name { font-size:0.875rem;font-weight:500; }
+  .author-role { font-size:0.75rem;color:var(--muted); }
+
+  /* CTA SECTION */
+  .cta-section { margin:60px 48px 100px;background:var(--ink-soft);border:1px solid rgba(255,255,255,0.07);border-radius:24px;padding:80px 60px;text-align:center;position:relative;overflow:hidden; }
+  .cta-section::before { content:'';position:absolute;top:-50%;left:50%;transform:translateX(-50%);width:600px;height:300px;background:radial-gradient(ellipse,rgba(232,255,71,0.08) 0%,transparent 70%);pointer-events:none; }
+  .cta-section h2 { margin-bottom:16px; }
+  .cta-section p { color:var(--muted);margin-bottom:40px;font-weight:300; }
+  .cta-actions { display:flex;gap:16px;justify-content:center; }
+
+  /* FOOTER */
+  footer { border-top:1px solid rgba(255,255,255,0.06);padding:48px;display:flex;align-items:center;justify-content:space-between; }
+  .footer-brand { font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;letter-spacing:-0.03em; }
+  .footer-brand span { color:var(--accent); }
+  .footer-links { display:flex;gap:32px;list-style:none; }
+  .footer-links a { font-size:0.82rem;color:var(--muted);text-decoration:none;transition:color 0.2s;cursor:none; }
+  .footer-links a:hover { color:var(--cream); }
+  .footer-copy { font-size:0.78rem;color:var(--muted); }
+
+  /* Scroll reveal */
+  .reveal { opacity:0;transform:translateY(30px);transition:opacity 0.7s var(--transition),transform 0.7s var(--transition); }
+  .reveal.visible { opacity:1;transform:translateY(0); }
+
+  /* ===== MODAL OVERLAY ===== */
+  .modal-overlay {
+    display:none;position:fixed;inset:0;z-index:1000;
+    background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);
+    align-items:center;justify-content:center;
+    animation:fadeIn 0.25s ease;
+  }
+  .modal-overlay.open { display:flex; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  .modal {
+    background:var(--ink-soft);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:20px;
+    padding:48px 40px;
+    width:100%;max-width:440px;
+    position:relative;
+    animation:modalUp 0.35s cubic-bezier(0.16,1,0.3,1);
+    cursor:auto;
+  }
+  @keyframes modalUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+  .modal-close {
+    position:absolute;top:16px;right:20px;
+    background:none;border:none;color:var(--muted);
+    font-size:1.4rem;cursor:none;line-height:1;
+    transition:color 0.2s;
+  }
+  .modal-close:hover { color:var(--cream); }
+
+  .modal h3 {
+    font-family:'Syne',sans-serif;
+    font-size:1.6rem;font-weight:800;
+    letter-spacing:-0.03em;margin-bottom:8px;
+  }
+  .modal p { font-size:0.9rem;color:var(--muted);margin-bottom:28px;line-height:1.5; }
+
+  .modal-input {
+    width:100%;background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:10px;padding:14px 16px;
+    font-size:0.95rem;color:var(--cream);
+    font-family:'DM Sans',sans-serif;
+    outline:none;transition:border-color 0.2s;
+    margin-bottom:12px;
+    cursor:auto;
+  }
+  .modal-input:focus { border-color:var(--accent); }
+  .modal-input::placeholder { color:var(--muted); }
+
+  .modal-submit {
+    width:100%;background:var(--accent);color:var(--ink);
+    border:none;border-radius:100px;padding:14px;
+    font-size:1rem;font-weight:600;
+    font-family:'DM Sans',sans-serif;
+    cursor:none;
+    transition:transform 0.2s,box-shadow 0.2s;
+    margin-top:4px;
+  }
+  .modal-submit:hover { transform:translateY(-2px);box-shadow:0 12px 32px rgba(232,255,71,0.3); }
+
+  .modal-fine { font-size:0.75rem;color:var(--muted);text-align:center;margin-top:14px; }
+
+  /* Success state */
+  .modal-success { display:none;text-align:center; }
+  .modal-success .success-icon {
+    width:64px;height:64px;border-radius:50%;
+    background:rgba(232,255,71,0.12);border:1px solid rgba(232,255,71,0.3);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.8rem;margin:0 auto 20px;
+  }
+  .modal-success h3 { font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:10px; }
+  .modal-success p { color:var(--muted);font-size:0.9rem;margin-bottom:24px; }
+  .modal-success .email-display {
+    background:rgba(232,255,71,0.08);border:1px solid rgba(232,255,71,0.2);
+    border-radius:8px;padding:10px 16px;
+    font-size:0.85rem;color:var(--accent);
+    word-break:break-all;margin-bottom:16px;
+  }
+
+  /* Demo video modal */
+  .video-modal { max-width:700px;padding:0;overflow:hidden; }
+  .video-modal .video-header {
+    padding:20px 24px;
+    display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+  }
+  .video-modal .video-header h3 { font-family:'Syne',sans-serif;font-size:1rem;font-weight:700; }
+  .video-modal .modal-close { position:static; }
+  .video-placeholder {
+    background:linear-gradient(135deg,#0f0f1a,#1a1a2e);
+    height:380px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:20px;
+  }
+  .play-btn {
+    width:80px;height:80px;border-radius:50%;
+    background:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.8rem;
+    box-shadow:0 0 60px rgba(232,255,71,0.3);
+    animation:pulsePlay 2s infinite;
+  }
+  @keyframes pulsePlay { 0%,100%{box-shadow:0 0 40px rgba(232,255,71,0.25)} 50%{box-shadow:0 0 80px rgba(232,255,71,0.5)} }
+  .video-placeholder p { color:var(--muted);font-size:0.9rem; }
+  .video-tabs { display:flex;border-top:1px solid rgba(255,255,255,0.06); }
+  .video-tab {
+    flex:1;padding:14px;text-align:center;
+    font-size:0.8rem;color:var(--muted);
+    background:none;border:none;
+    font-family:'DM Sans',sans-serif;
+    cursor:none;transition:color 0.2s,background 0.2s;
+    border-right:1px solid rgba(255,255,255,0.06);
+  }
+  .video-tab:last-child { border-right:none; }
+  .video-tab:hover { color:var(--cream);background:rgba(255,255,255,0.03); }
+  .video-tab.active { color:var(--accent); }
+
+  /* Toast */
+  .toast {
+    position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);
+    background:var(--ink-soft);border:1px solid rgba(232,255,71,0.25);
+    border-radius:100px;padding:12px 24px;
+    font-size:0.875rem;color:var(--cream);
+    z-index:2000;
+    transition:transform 0.4s cubic-bezier(0.16,1,0.3,1),opacity 0.4s;
+    opacity:0;white-space:nowrap;
+  }
+  .toast.show { transform:translateX(-50%) translateY(0);opacity:1; }
+
+  @media (max-width:768px) {
+    nav { padding:16px 20px; }
+    .nav-links { display:none; }
+    .hero { padding:120px 20px 60px; }
+    h1 { font-size:3rem; }
+    .features-grid,.pricing-grid,.testimonials-grid { grid-template-columns:1fr; }
+    .frame-body { grid-template-columns:1fr; }
+    .frame-sidebar { display:none; }
+    .features,.pricing,.testimonials,.logos-section { padding:60px 20px; }
+    .cta-section { margin:40px 20px 60px;padding:50px 24px; }
+    footer { flex-direction:column;gap:24px;text-align:center; }
+    .footer-links { flex-wrap:wrap;justify-content:center; }
+    .cta-actions { flex-direction:column;align-items:center; }
+    .modal { margin:16px;padding:36px 24px; }
+    .video-placeholder { height:240px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-overlay" id="signupModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('signupModal')">×</button>
+    <div id="signupForm">
+      <h3>Get started free</h3>
+      <p>Join 4,200+ teams already using Nexora. No credit card required.</p>
+      <input class="modal-input" id="signupName" type="text" placeholder="Your full name" />
+      <input class="modal-input" id="signupEmail" type="email" placeholder="Work email address" />
+      <button class="modal-submit" onclick="handleSignup()">Create free account →</button>
+      <p class="modal-fine">By signing up you agree to our Terms & Privacy Policy.</p>
+    </div>
+    <div class="modal-success" id="signupSuccess">
+      <div class="success-icon">✓</div>
+      <h3>You're on the list!</h3>
+      <p>We've saved your signup. Share this with your buyer so they can replace it with their own system.</p>
+      <div class="email-display" id="savedEmail"></div>
+      <button class="modal-submit" onclick="closeModal('signupModal')">Got it!</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIGNIN MODAL -->
+<div class="modal-overlay" id="signinModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('signinModal')">×</button>
+    <div id="signinForm">
+      <h3>Welcome back</h3>
+      <p>Sign in to your Nexora account to continue.</p>
+      <input class="modal-input" id="signinEmail" type="email" placeholder="Email address" />
+      <input class="modal-input" id="signinPassword" type="password" placeholder="Password" />
+      <button class="modal-submit" onclick="handleSignin()">Sign in →</button>
+      <p class="modal-fine" style="margin-top:16px">Don't have an account? <a href="#" onclick="switchToSignup()" style="color:var(--accent);text-decoration:none">Sign up free</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- DEMO VIDEO MODAL -->
+<div class="modal-overlay" id="demoModal">
+  <div class="modal video-modal">
+    <div class="video-header">
+      <h3>Nexora — Product Demo</h3>
+      <button class="modal-close" onclick="closeModal('demoModal')">×</button>
+    </div>
+    <div class="video-placeholder">
+      <div class="play-btn">▶</div>
+      <p>Replace this with your own demo video (YouTube, Loom, etc.)</p>
+    </div>
+    <div class="video-tabs">
+      <button class="video-tab active">Overview</button>
+      <button class="video-tab">Analytics</button>
+      <button class="video-tab">Integrations</button>
+      <button class="video-tab">Pricing</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT / SALES MODAL -->
+<div class="modal-overlay" id="salesModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('salesModal')">×</button>
+    <div id="salesForm">
+      <h3>Talk to sales</h3>
+      <p>Tell us about your team and we'll be in touch within 24 hours.</p>
+      <input class="modal-input" id="salesName" type="text" placeholder="Full name" />
+      <input class="modal-input" id="salesEmail" type="email" placeholder="Work email" />
+      <input class="modal-input" id="salesCompany" type="text" placeholder="Company name" />
+      <button class="modal-submit" onclick="handleSales()">Send message →</button>
+    </div>
+    <div class="modal-success" id="salesSuccess">
+      <div class="success-icon">✉</div>
+      <h3>Message received!</h3>
+      <p>Our sales team will reach out to you within 24 hours.</p>
+      <div class="email-display" id="savedSalesEmail"></div>
+      <button class="modal-submit" onclick="closeModal('salesModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Nexo<span>ra</span></a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#" onclick="openDemo()">Demo</a></li>
+  </ul>
+  <div class="nav-cta">
+    <button class="btn-ghost" onclick="openModal('signinModal')">Sign in</button>
+    <button class="btn-primary" onclick="openModal('signupModal')">Start free →</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">✦ Now in public beta</div>
+  <h1>The platform<br>built for <em>scale</em></h1>
+  <p class="hero-sub">Nexora brings your workflows, analytics, and team collaboration into one beautifully fast interface — so you can focus on building.</p>
+  <div class="hero-actions">
+    <button class="btn-large" onclick="openModal('signupModal')">Get started free <span>→</span></button>
+    <button class="btn-outline-large" onclick="openDemo()">▶ Watch demo</button>
+  </div>
+  <div class="hero-social-proof">
+    <div class="avatar-stack">
+      <div class="avatar">AK</div>
+      <div class="avatar">MR</div>
+      <div class="avatar">JL</div>
+      <div class="avatar">+</div>
+    </div>
+    <p class="proof-text"><strong>4,200+ teams</strong> already scaling<br>with Nexora this month</p>
+  </div>
+  <div class="hero-visual">
+    <div class="dashboard-frame">
+      <div class="frame-bar">
+        <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+        <div class="frame-url">app.nexora.io/dashboard</div>
+      </div>
+      <div class="frame-body">
+        <div class="frame-sidebar">
+          <div class="sidebar-logo">Nexo<span>ra</span></div>
+          <div class="sidebar-item active"><div class="sidebar-icon"></div> Dashboard</div>
+          <div class="sidebar-item"><div class="sidebar-icon"></div> Analytics</div>
+          <div class="sidebar-item"><div class="sidebar-icon"></div> Projects</div>
+          <div class="sidebar-item"><div class="sidebar-icon"></div> Team</div>
+          <div class="sidebar-item"><div class="sidebar-icon"></div> Settings</div>
+        </div>
+        <div class="frame-main">
+          <div class="stats-row">
+            <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-val">$84.2k</div><div class="stat-change">↑ 12.4% this month</div></div>
+            <div class="stat-card"><div class="stat-label">Active Users</div><div class="stat-val">3,841</div><div class="stat-change">↑ 8.1% this month</div></div>
+            <div class="stat-card"><div class="stat-label">Conversion</div><div class="stat-val">5.7%</div><div class="stat-change">↑ 2.2% this month</div></div>
+          </div>
+          <div class="chart-area">
+            <div class="chart-label">Revenue — Last 12 weeks</div>
+            <div class="chart-bars" id="chartBars"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGOS -->
+<section class="logos-section">
+  <p class="logos-label">Trusted by teams at</p>
+  <div class="logos-row">
+    <div class="logo-item">Stripe</div>
+    <div class="logo-item">Notion</div>
+    <div class="logo-item">Linear</div>
+    <div class="logo-item">Vercel</div>
+    <div class="logo-item">Figma</div>
+    <div class="logo-item">Loom</div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-label">Features</div>
+  <h2>Everything your<br>team needs</h2>
+  <p class="section-sub">Purpose-built tools for modern SaaS teams — from solo founders to enterprise orgs.</p>
+  <div class="features-grid reveal">
+    <div class="feature-card"><div class="feature-icon">⚡</div><h3>Lightning Analytics</h3><p>Real-time dashboards with sub-second query performance. Drill into any metric, segment any cohort.</p></div>
+    <div class="feature-card"><div class="feature-icon">🔗</div><h3>360+ Integrations</h3><p>Connect your stack in minutes. Slack, Stripe, HubSpot, Postgres — all syncing seamlessly.</p></div>
+    <div class="feature-card"><div class="feature-icon">🤖</div><h3>AI Automations</h3><p>Let AI handle repetitive workflows. Auto-tag, auto-route, auto-summarize — so you don't have to.</p></div>
+    <div class="feature-card"><div class="feature-icon">🔒</div><h3>Enterprise Security</h3><p>SOC 2 Type II certified. SSO, RBAC, audit logs, and data residency out of the box.</p></div>
+    <div class="feature-card"><div class="feature-icon">📊</div><h3>Custom Reports</h3><p>Build pixel-perfect reports. Schedule them, share them, or embed them in your product.</p></div>
+    <div class="feature-card"><div class="feature-icon">🌍</div><h3>Global Scale</h3><p>Edge-deployed infrastructure across 40+ regions. 99.99% uptime SLA — we never sleep.</p></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="section-label" style="justify-content:center">Pricing</div>
+  <h2>Simple, honest pricing</h2>
+  <p class="section-sub" style="margin:0 auto 0">No hidden fees. Upgrade or downgrade anytime.</p>
+  <div class="pricing-grid reveal">
+    <div class="price-card">
+      <div class="price-plan">Starter</div>
+      <div class="price-amount"><sup>$</sup>0</div>
+      <div class="price-period">Free forever</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Up to 3 projects</li><li>5 team members</li><li>Basic analytics</li><li>Community support</li><li>2GB storage</li>
+      </ul>
+      <button class="price-cta" onclick="openModal('signupModal')">Get started</button>
+    </div>
+    <div class="price-card featured">
+      <div class="price-badge">Most popular</div>
+      <div class="price-plan">Pro</div>
+      <div class="price-amount"><sup>$</sup>49</div>
+      <div class="price-period">per seat / month</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Unlimited projects</li><li>Unlimited members</li><li>Advanced analytics</li><li>Priority support</li><li>100GB storage</li><li>AI automations</li><li>Custom reports</li>
+      </ul>
+      <button class="price-cta" onclick="openModal('signupModal')">Start free trial</button>
+    </div>
+    <div class="price-card">
+      <div class="price-plan">Enterprise</div>
+      <div class="price-amount">Custom</div>
+      <div class="price-period">volume pricing</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Everything in Pro</li><li>SSO & SAML</li><li>Audit logs</li><li>SLA guarantee</li><li>Dedicated CSM</li><li>Custom contracts</li>
+      </ul>
+      <button class="price-cta" onclick="openModal('salesModal')">Talk to sales</button>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="section-label">Testimonials</div>
+  <h2>Teams love<br>Nexora</h2>
+  <div class="testimonials-grid reveal">
+    <div class="testimonial-card"><div class="stars">★★★★★</div><blockquote>"We cut our reporting time by 70% in the first week. Nexora just makes sense — the UX is unlike anything we've used."</blockquote><div class="testimonial-author"><div class="author-avatar">SR</div><div><div class="author-name">Sara Reyes</div><div class="author-role">Head of Growth, Petal</div></div></div></div>
+    <div class="testimonial-card"><div class="stars">★★★★★</div><blockquote>"The integrations work flawlessly. We connected our entire Stripe + HubSpot stack in under an hour. Genuinely impressed."</blockquote><div class="testimonial-author"><div class="author-avatar">DK</div><div><div class="author-name">Dev Kapoor</div><div class="author-role">CTO, Stackwise</div></div></div></div>
+    <div class="testimonial-card"><div class="stars">★★★★★</div><blockquote>"Our investors ask for the same charts we built in Nexora. It's now the backbone of every board meeting we have."</blockquote><div class="testimonial-author"><div class="author-avatar">AL</div><div><div class="author-name">Amara Linh</div><div class="author-role">CEO, Flowr</div></div></div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section reveal">
+  <h2>Ready to scale smarter?</h2>
+  <p>Join 4,200+ teams already using Nexora. No credit card required.</p>
+  <div class="cta-actions">
+    <button class="btn-large" onclick="openModal('signupModal')">Start for free →</button>
+    <button class="btn-outline-large" onclick="openDemo()">Schedule a demo</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Nexo<span>ra</span></div>
+  <ul class="footer-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#" onclick="openDemo()">Demo</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#" onclick="showToast('Privacy policy coming soon!')">Privacy</a></li>
+    <li><a href="#" onclick="showToast('Terms of service coming soon!')">Terms</a></li>
+  </ul>
+  <p class="footer-copy">© 2026 Nexora Inc.</p>
+</footer>
+
+<script>
+  // ---- Cursor ----
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX=0,mouseY=0,ringX=0,ringY=0;
+  document.addEventListener('mousemove',e=>{
+    mouseX=e.clientX; mouseY=e.clientY;
+    cursor.style.transform=`translate(${mouseX-6}px,${mouseY-6}px)`;
+  });
+  (function animateRing(){
+    ringX+=(mouseX-ringX-20)*0.12;
+    ringY+=(mouseY-ringY-20)*0.12;
+    ring.style.transform=`translate(${ringX}px,${ringY}px)`;
+    requestAnimationFrame(animateRing);
+  })();
+
+  // ---- Chart ----
+  const heights=[30,45,38,60,52,70,58,80,65,72,88,95];
+  const container=document.getElementById('chartBars');
+  heights.forEach((h,i)=>{
+    const bar=document.createElement('div');
+    bar.className='bar'+(i===heights.length-1?' highlight':'');
+    bar.style.height=h+'%';
+    container.appendChild(bar);
+  });
+
+  // ---- Scroll reveal ----
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+  },{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+  // ---- Modal logic ----
+  function openModal(id){
+    document.getElementById(id).classList.add('open');
+    document.body.style.overflow='hidden';
+  }
+  function closeModal(id){
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow='';
+  }
+  function openDemo(){ openModal('demoModal'); }
+
+  // Close on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+    overlay.addEventListener('click',e=>{
+      if(e.target===overlay) closeModal(overlay.id);
+    });
+  });
+  // Close on Escape
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape') document.querySelectorAll('.modal-overlay.open').forEach(m=>closeModal(m.id));
+  });
+
+  // ---- Toast ----
+  function showToast(msg){
+    const t=document.getElementById('toast');
+    t.textContent=msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),3000);
+  }
+
+  // ---- Signup ----
+  function handleSignup(){
+    const name=document.getElementById('signupName').value.trim();
+    const email=document.getElementById('signupEmail').value.trim();
+    if(!name){showToast('Please enter your name');return;}
+    if(!email||!email.includes('@')){showToast('Please enter a valid email');return;}
+    // Save locally
+    const signups=JSON.parse(localStorage.getItem('nexora_signups')||'[]');
+    signups.push({name,email,date:new Date().toISOString()});
+    localStorage.setItem('nexora_signups',JSON.stringify(signups));
+    document.getElementById('savedEmail').textContent=email;
+    document.getElementById('signupForm').style.display='none';
+    document.getElementById('signupSuccess').style.display='block';
+  }
+
+  // ---- Sign in ----
+  function handleSignin(){
+    const email=document.getElementById('signinEmail').value.trim();
+    const pass=document.getElementById('signinPassword').value;
+    if(!email||!email.includes('@')){showToast('Please enter a valid email');return;}
+    if(!pass){showToast('Please enter your password');return;}
+    closeModal('signinModal');
+    showToast('✓ Signed in as '+email);
+  }
+
+  function switchToSignup(){
+    closeModal('signinModal');
+    openModal('signupModal');
+  }
+
+  // ---- Sales ----
+  function handleSales(){
+    const name=document.getElementById('salesName').value.trim();
+    const email=document.getElementById('salesEmail').value.trim();
+    const company=document.getElementById('salesCompany').value.trim();
+    if(!name){showToast('Please enter your name');return;}
+    if(!email||!email.includes('@')){showToast('Please enter a valid email');return;}
+    if(!company){showToast('Please enter your company name');return;}
+    const leads=JSON.parse(localStorage.getItem('nexora_leads')||'[]');
+    leads.push({name,email,company,date:new Date().toISOString()});
+    localStorage.setItem('nexora_leads',JSON.stringify(leads));
+    document.getElementById('savedSalesEmail').textContent=email;
+    document.getElementById('salesForm').style.display='none';
+    document.getElementById('salesSuccess').style.display='block';
+  }
+
+  // ---- Video tabs ----
+  document.querySelectorAll('.video-tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      document.querySelectorAll('.video-tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
